@@ -100,6 +100,7 @@ def cmd_new(args: argparse.Namespace) -> None:
     path = Path(args.path)
     if path.exists() and not args.force:
         sys.exit(f"{path} already exists (use --force to overwrite).")
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(INTAKE_TEMPLATE, encoding="utf-8")
     print(f"Blank intake written to {path}. Fill it in, then run:\n  1of1 teaser {path}")
 
