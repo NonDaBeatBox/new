@@ -6,7 +6,10 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-DEFAULT_MODEL = "claude-opus-5"
+# The smartest widely available Claude model. Requests on it fall back
+# server-side to the next-best model if a stage is ever declined
+# (disable with ONEOFONE_NO_FALLBACKS=1).
+DEFAULT_MODEL = "claude-fable-5"
 
 
 def _env_flag(name: str) -> bool:
@@ -17,6 +20,7 @@ def _env_flag(name: str) -> bool:
 class Settings:
     model: str = field(default_factory=lambda: os.environ.get("ONEOFONE_MODEL", DEFAULT_MODEL))
     mock: bool = field(default_factory=lambda: _env_flag("ONEOFONE_MOCK"))
+    fallbacks: bool = field(default_factory=lambda: not _env_flag("ONEOFONE_NO_FALLBACKS"))
     max_tokens: int = 16000
     home: Path = field(default_factory=lambda: Path(os.environ.get("ONEOFONE_HOME", ".")))
 
@@ -27,3 +31,7 @@ class Settings:
     @property
     def playbook_path(self) -> Path:
         return self.home / "playbook" / "playbook.jsonl"
+
+    @property
+    def founders_path(self) -> Path:
+        return self.home / "founders" / "founders.jsonl"

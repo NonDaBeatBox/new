@@ -33,7 +33,10 @@ class _RaisingMessages:
 
 class _StubClient:
     def __init__(self, exc: BaseException):
+        from types import SimpleNamespace
+
         self.messages = _RaisingMessages(exc)
+        self.beta = SimpleNamespace(messages=_RaisingMessages(exc))
 
 
 def _llm_with(exc: BaseException) -> EngineLLM:

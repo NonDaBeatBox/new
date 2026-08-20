@@ -301,6 +301,54 @@ class Compass(BaseModel):
 
 
 # ---------------------------------------------------------------------------
+# The Founder Study — skills of people who've already done it
+# ---------------------------------------------------------------------------
+
+class FounderSkill(BaseModel):
+    skill: str = Field(description="The skill, habit, or principle, named plainly.")
+    kind: str = Field(
+        description="One of: mindset, marketing, product, operations, money, resilience.",
+    )
+    how_they_used_it: str = Field(
+        description="One concrete, public-record moment where this skill showed up in their journey.",
+    )
+    for_a_local_shop: str = Field(
+        description="The same skill translated to a small local business — something an owner could do this month.",
+    )
+
+
+class FounderProfile(BaseModel):
+    """One successful entrepreneur, studied from the public record only."""
+
+    name: str = Field(description="Their real, public name.")
+    known_for: str = Field(description="The business or brand they built.")
+    origin: str = Field(
+        description="Where and how they started — country, scene, starting resources.",
+    )
+    arc: str = Field(
+        description="Their journey in 2-3 sentences, public record only. Respectful, no gossip.",
+    )
+    skills: List[FounderSkill] = Field(description="3-5 extractable skills.")
+    lesson_in_one_line: str = Field(
+        description="The takeaway an owner could repeat to themselves on a bad day.",
+    )
+    relevant_to: List[str] = Field(
+        description="Which shop categories this founder's lessons fit best "
+        "(cafe, boba, restaurant, barbershop, streetwear, family_restaurant, "
+        "office_lunch, other).",
+    )
+    studied_on: Optional[date] = Field(
+        default=None, description="Set by the library when stored; leave null.",
+    )
+
+
+class FounderResearch(BaseModel):
+    """One research run: a fresh batch of founders not yet in the library."""
+
+    founders: List[FounderProfile] = Field(description="The batch, 2-4 profiles.")
+
+
+# ---------------------------------------------------------------------------
 # Results, progress, playbook
 # ---------------------------------------------------------------------------
 

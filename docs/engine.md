@@ -52,6 +52,24 @@ playbook notes** (below). Produces the sameness map (the do-not-copy
 list) and 2-3 moves, each rooted in `only_them_because` and answering
 `desire_served`.
 
+### The Founder Study — `Engine.founder_research`
+
+The one stage that isn't about a single client: it studies successful
+entrepreneurs from the public record — origin, arc, 3-5 skills each with
+`for_a_local_shop` (the this-month translation that makes a skill usable
+instead of trivia), and the lesson in one line. It runs at the engine's
+deepest effort setting (`xhigh`), receives the list of already-studied
+names so batches never repeat, and `founders.record()` refuses duplicates
+by normalized name as a second guard. Profiles live in
+`founders/founders.jsonl` — committed, unlike clients/ and playbook/,
+because founders are public figures and the every-2-days scheduled
+workflow needs to commit its findings.
+
+`founders.lessons_for()` injects category-matched lessons into the
+Signature Engine and Compass prompts ("translate, don't name-drop"), so
+studied skills become client advice. Unpriced for now, per the founders'
+call — it ships inside audits until it earns its own line.
+
 ### The Compass — `Engine.run_compass`
 
 The zero-to-one door: audience lock → twin study → `Compass` with a
@@ -101,18 +119,26 @@ dashboard waits until ten files are alive.
 
 `llm.py` is the only file that talks to Claude:
 
-- Model: `claude-opus-5` (override with `ONEOFONE_MODEL` or `--model`).
-- `client.messages.parse(..., output_format=<PydanticModel>)` for
-  structured output — no JSON parsing by hand, validation retried at the
-  API layer.
-- A `stop_reason == "refusal"` is surfaced as a plain-language error, not
-  a crash.
+- Model: `claude-fable-5` — the smartest widely available Claude model
+  (override with `ONEOFONE_MODEL` or `--model`). Thinking is always on
+  for this model tier, so no thinking configuration is sent.
+- On the top model tier, calls go through the beta surface with
+  **server-side fallback** (`fallbacks="default"`): a declined stage is
+  re-run on the next-best model inside the same call. Disable with
+  `ONEOFONE_NO_FALLBACKS=1`; other models use the plain surface.
+- `messages.parse(..., output_format=<PydanticModel>)` for structured
+  output — no JSON parsing by hand. Per-stage `effort` rides along via
+  `output_config` (founder research runs at `xhigh`).
+- A `stop_reason == "refusal"` (the whole fallback chain declined) is
+  surfaced as a plain-language error, not a crash.
 - Errors map to owner-readable messages (missing key → "run with --mock",
   rate limit → "wait a minute, finished stages are cheap to redo").
 
-Costs: a full audit is 5 calls, a teaser 2, a compass 3. With prompts
-this size, expect roughly cents-per-teaser and tens-of-cents per full
-audit — sane for a $0 teaser and a $79/1,490฿ report.
+Costs: a full audit is 5 calls, a teaser 2, a compass 3, a founder batch
+1 deep call. On the top-tier model expect roughly tens-of-cents per
+teaser and around a dollar per full audit — still sane for a $0 teaser
+and a $79/1,490฿ report; drop `ONEOFONE_MODEL` to `claude-opus-5` to
+halve it.
 
 ## Mock mode
 

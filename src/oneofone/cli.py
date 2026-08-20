@@ -7,6 +7,8 @@
     1of1 progress <slug>                 show a client's living file
     1of1 playbook [--category cafe]      what the engine has learned
     1of1 street "Ari, Bangkok" a.yaml b.yaml ...   the Street Index
+    1of1 founders research               study a new batch of entrepreneurs
+    1of1 founders list                   browse the founder library
 
 Add --mock to any run to use canned outputs (no API key, no cost).
 """
@@ -21,7 +23,7 @@ from pathlib import Path
 import yaml
 from pydantic import ValidationError
 
-from . import playbook, progress, render, schemas
+from . import founders, playbook, progress, render, schemas
 from .config import Settings
 from .llm import EngineError
 from .pipeline import Engine
@@ -182,6 +184,43 @@ def cmd_playbook(args: argparse.Namespace) -> None:
         print(f"  why: {e.why_it_works}  (source: {e.source})")
 
 
+def cmd_founders_research(args: argparse.Namespace) -> None:
+    settings = _settings(args)
+    research = _engine(settings).founder_research(count=args.count, focus=args.focus or "")
+    added, skipped = founders.record(settings, research)
+    for name in added:
+        print(f"  + {name}")
+    for name in skipped:
+        print(f"  = {name} (already in the library, skipped)")
+    total = len(founders.load(settings))
+    print(f"\n  {len(added)} new founders studied · library now holds {total}.")
+    print(f"  Library: {settings.founders_path}")
+
+
+def cmd_founders_list(args: argparse.Namespace) -> None:
+    settings = _settings(args)
+    profiles = founders.load(settings)
+    if args.category:
+        wanted = args.category.casefold()
+        profiles = [
+            p for p in profiles if any(wanted == r.casefold() for r in p.relevant_to)
+        ]
+    if not profiles:
+        print(
+            "No founders in the library yet — study a batch with: "
+            "1of1 founders research"
+        )
+        return
+    print(f"{len(profiles)} founders in the library:\n")
+    for p in profiles:
+        studied = f" · studied {p.studied_on}" if p.studied_on else ""
+        print(f"- {p.name} — {p.known_for}{studied}")
+        print(f"  {p.lesson_in_one_line}")
+        for s in p.skills:
+            print(f"    · {s.skill} ({s.kind}): {s.for_a_local_shop}")
+        print()
+
+
 def cmd_street(args: argparse.Namespace) -> None:
     settings = _settings(args)
     engine = _engine(settings)
@@ -248,6 +287,24 @@ def build_parser() -> argparse.ArgumentParser:
     p_playbook.add_argument("--category", help="filter: cafe, boba, restaurant, ...")
     p_playbook.add_argument("--home", help="where playbook/ lives (default: .)")
     p_playbook.set_defaults(fn=cmd_playbook)
+
+    p_founders = sub.add_parser(
+        "founders", help="the Founder Study: entrepreneur skills for client work"
+    )
+    founders_sub = p_founders.add_subparsers(dest="action", required=True)
+
+    p_fr = founders_sub.add_parser(
+        "research", help="study a new batch of successful entrepreneurs"
+    )
+    p_fr.add_argument("--count", type=int, default=3, help="founders per batch (default 3)")
+    p_fr.add_argument("--focus", help="lean the batch toward a category, e.g. cafe")
+    _add_run_flags(p_fr)
+    p_fr.set_defaults(fn=cmd_founders_research)
+
+    p_fl = founders_sub.add_parser("list", help="browse the founder library")
+    p_fl.add_argument("--category", help="filter by relevant category, e.g. cafe")
+    p_fl.add_argument("--home", help="where founders/ lives (default: .)")
+    p_fl.set_defaults(fn=cmd_founders_list)
 
     p_street = sub.add_parser("street", help="teaser a whole street into a scoreboard")
     p_street.add_argument("street", help='street name, e.g. "Ari, Bangkok"')

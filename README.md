@@ -92,11 +92,53 @@ stays honest:
 | `1of1 progress <slug>` | Print a client's living file |
 | `1of1 playbook` | What the engine has learned across all clients |
 | `1of1 street "<name>" a.yaml b.yaml ...` | The Street Index: teaser a whole street into a public scoreboard |
+| `1of1 founders research [--count N] [--focus cafe]` | Study a new batch of successful entrepreneurs |
+| `1of1 founders list [--category cafe]` | Browse the founder library |
 
 Flags shared by the run commands (`teaser`, `audit`, `compass`, `street`):
 `--mock` (canned outputs, no API), `--model` (override the Claude model),
 `--home` (where `clients/` and `playbook/` land), `--print` (dump the
 markdown to the terminal). `progress` and `playbook` take `--home` only.
+
+## The Founder Study
+
+The engine doesn't just study shops — it studies the people who've already
+won. `1of1 founders research` has the engine's deepest research setting
+study a batch of successful entrepreneurs from the public record: how they
+started, the 3-5 skills that actually did the work, and — the part that
+matters — each skill translated to what a small local shop can do with it
+this month. Profiles land in `founders/founders.jsonl` (committed to the
+repo: founders are public figures, there's no client data here).
+
+Their skills reach clients automatically: the Signature Engine and the
+Compass pull category-matched founder lessons into their prompts as leads
+— translate, don't name-drop. So a Bangkok cafe's signature moves can
+carry the working habits of someone who started with one stall.
+
+**The loop runs itself.** A scheduled workflow
+(`.github/workflows/founder-research.yml`) studies a fresh batch every 2
+days and commits it, so the library keeps growing without anyone
+remembering to run it. To turn it on: merge to the default branch and add
+`ANTHROPIC_API_KEY` as a repository Actions secret; without the secret it
+skips quietly. House rules are in the research prompt: public record only,
+respect always, no invented quotes or numbers, and duplicates are refused
+by name.
+
+The Founder Study is **unpriced for now** — it ships inside audits and
+compass runs while we test it, and gets a price only if it earns one.
+
+## The engine's brain
+
+The whole pipeline runs on `claude-fable-5` — the smartest widely
+available Claude model — with two upgrades wired in:
+
+- **Server-side fallback**: if a stage is ever declined, the API re-runs
+  it on the next-best model inside the same call instead of failing the
+  audit (disable with `ONEOFONE_NO_FALLBACKS=1`).
+- **Effort control**: founder research runs at the model's deepest
+  `xhigh` setting; regular stages run at the default depth.
+
+Override the model per-run with `--model` or `ONEOFONE_MODEL`.
 
 ## How it gets smarter
 
@@ -158,8 +200,10 @@ src/oneofone/
   render.py      bilingual markdown: reports, progress, street index
   progress.py    the living file per client
   playbook.py    the shared learnings database
+  founders.py    the Founder Study library (entrepreneur skills)
   cli.py         the 1of1 command
 examples/        three filled intakes to play with
+founders/        the committed founder library (auto-grown every 2 days)
 tests/           the whole pipeline in mock mode, incl. trust-rule tests
 docs/            the founding brief + how the engine works
 ```

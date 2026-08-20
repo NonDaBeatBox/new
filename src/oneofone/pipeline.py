@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Callable, Optional
 
-from . import playbook, prompts, schemas
+from . import founders, playbook, prompts, schemas
 from .config import Settings
 from .llm import EngineLLM
 
@@ -31,13 +31,14 @@ class Engine:
 
     # -- stages -------------------------------------------------------------
 
-    def _run(self, stage: str, prompt: str, output_model, language: str):
+    def _run(self, stage: str, prompt: str, output_model, language: str, effort=None):
         self.on_progress(f"[{stage}] running...")
         return self.llm.structured(
             stage=stage,
             system=prompts.system_prompt(prompts.ROLES[stage], language),
             prompt=prompt,
             output_model=output_model,
+            effort=effort,
         )
 
     def audience_lock(self, intake: schemas.BusinessIntake) -> schemas.AudienceLock:
@@ -88,9 +89,10 @@ class Engine:
         notes = playbook.notes_for(
             self.settings, category=intake.category, audience=audience.audience
         )
+        lessons = founders.lessons_for(self.settings, category=intake.category)
         return self._run(
             "signature_engine",
-            prompts.signature_engine(intake, audience, report, twins, notes),
+            prompts.signature_engine(intake, audience, report, twins, notes, lessons),
             schemas.SignatureEngine,
             intake.language.value,
         )
@@ -104,11 +106,27 @@ class Engine:
         notes = playbook.notes_for(
             self.settings, category=intake.category, audience=audience.audience
         )
+        lessons = founders.lessons_for(self.settings, category=intake.category)
         return self._run(
             "compass",
-            prompts.compass(intake, audience, twins, notes),
+            prompts.compass(intake, audience, twins, notes, lessons),
             schemas.Compass,
             intake.language.value,
+        )
+
+    def founder_research(self, count: int = 3, focus: str = "") -> schemas.FounderResearch:
+        """Study a fresh batch of successful entrepreneurs (public record
+        only) at the engine's deepest effort setting. The library is shared
+        team infrastructure, so it's kept in English regardless of client
+        language; lessons get translated when they're woven into a report."""
+        return self._run(
+            "founder_research",
+            prompts.founder_research(
+                founders.studied_names(self.settings), count=count, focus=focus
+            ),
+            schemas.FounderResearch,
+            "en",
+            effort="xhigh",
         )
 
     # -- doors --------------------------------------------------------------

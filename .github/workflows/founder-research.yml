@@ -1,0 +1,65 @@
+# The Founder Study loop: every couple of days, study a fresh batch of
+# successful entrepreneurs and commit them to founders/founders.jsonl so
+# their skills start flowing into client reports automatically.
+#
+# To activate: merge to the default branch (GitHub only runs schedules
+# there) and add ANTHROPIC_API_KEY as a repository secret
+# (Settings -> Secrets and variables -> Actions). Without the secret the
+# run skips quietly instead of failing. "Run workflow" triggers it by hand.
+
+name: founder-research
+
+on:
+  schedule:
+    - cron: "17 6 */2 * *"   # every 2 days at 06:17 UTC
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "founders to study this run"
+        default: "3"
+      focus:
+        description: "lean toward a category (cafe, boba, ...), optional"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: founder-research
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Study a new batch
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          COUNT: ${{ github.event.inputs.count || '3' }}
+          FOCUS: ${{ github.event.inputs.focus || '' }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "ANTHROPIC_API_KEY secret not set — skipping this run."
+            exit 0
+          fi
+          if [ -n "$FOCUS" ]; then
+            1of1 founders research --count "$COUNT" --focus "$FOCUS"
+          else
+            1of1 founders research --count "$COUNT"
+          fi
+      - name: Commit the library
+        run: |
+          if git diff --quiet -- founders/; then
+            echo "Nothing new to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add founders/
+          git commit -m "Founder Study: new batch ($(date -u +%Y-%m-%d))"
+          git push

@@ -162,12 +162,22 @@ rewards everywhere.""",
     )
 
 
+def _founder_block(founder_notes: str) -> str:
+    return (
+        "FROM FOUNDERS WHO'VE DONE IT (public-record skills of successful "
+        "entrepreneurs, studied by our founder desk — translate the skill "
+        "to this shop's situation, don't name-drop, and use one only where "
+        "it serves the locked audience):\n" + founder_notes
+    )
+
+
 def signature_engine(
     intake: BusinessIntake,
     audience: AudienceLock,
     report: ReportCard,
     twins: TwinStudy,
     playbook_notes: str,
+    founder_notes: str = "",
 ) -> str:
     parts = [
         _intake_block(intake),
@@ -182,6 +192,8 @@ def signature_engine(
             "FROM OUR PLAYBOOK (techniques that have come up for similar "
             "shops — treat as leads, not law):\n" + playbook_notes
         )
+    if founder_notes:
+        parts.append(_founder_block(founder_notes))
     parts.append(
         """\
 Run the Signature Engine — the anti-copy stage.
@@ -207,6 +219,7 @@ def compass(
     audience: AudienceLock,
     twins: TwinStudy,
     playbook_notes: str,
+    founder_notes: str = "",
 ) -> str:
     parts = [
         _intake_block(intake),
@@ -219,6 +232,8 @@ def compass(
             "FROM OUR PLAYBOOK (techniques that have come up for similar "
             "shops — treat as leads, not law):\n" + playbook_notes
         )
+    if founder_notes:
+        parts.append(_founder_block(founder_notes))
     parts.append(
         """\
 Run The Compass for a founder starting from zero: turn the area, the
@@ -238,6 +253,47 @@ and the first 30 moves.
 No promised results anywhere — moves and checks, not outcomes."""
     )
     return "\n\n".join(parts)
+
+
+def founder_research(already_studied: list[str], count: int, focus: str = "") -> str:
+    studied_block = (
+        "ALREADY IN THE LIBRARY (do not repeat any of these people):\n"
+        + "\n".join(f"- {name}" for name in already_studied)
+        if already_studied
+        else "The library is empty — this is the first batch."
+    )
+    focus_block = (
+        f"This batch should lean toward founders whose lessons fit {focus} "
+        "businesses, but a great cross-category founder still belongs."
+        if focus
+        else "Mix categories so the library serves every kind of shop we audit."
+    )
+    return "\n\n".join(
+        [
+            studied_block,
+            focus_block,
+            f"""\
+Study {count} successful entrepreneurs we have not covered yet, chosen for
+what a small local shop owner can actually USE. Balance the batch:
+
+- at least one who started small and local (a stall, a single chair, a
+  home kitchen) — not only billion-dollar names,
+- at least one from Thailand or Southeast Asia and at least one from the
+  US when the batch size allows — our clients are in both,
+- food/retail/service-relevant founders over pure tech founders.
+
+Public record only: interviews, books, documented history. Respectful
+always — their setbacks are lessons, never gossip. If you are not sure a
+biographical detail is real, leave it out; never invent a quote or a
+number.
+
+For each founder extract 3-5 skills, and for every skill write the
+translation that matters: what a small local shop does with it THIS
+MONTH. A skill without a local translation is trivia — cut it. Finish
+each profile with the lesson in one line: the sentence an owner repeats
+to themselves on a bad day.""",
+        ]
+    )
 
 
 # Stage roles for the shared system prompt.
@@ -265,5 +321,9 @@ ROLES = {
     "compass": (
         "run The Compass — turn area, market and culture research into a "
         "starting direction and the first 30 moves."
+    ),
+    "founder_research": (
+        "run the Founder Study — research successful entrepreneurs from the "
+        "public record and extract the skills a small local shop can use."
     ),
 }

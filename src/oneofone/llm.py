@@ -8,13 +8,19 @@ the whole pipeline (and the test suite) runs without an API key.
 
 from __future__ import annotations
 
-from typing import Type, TypeVar
+from typing import Optional, Type, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
 from .config import Settings
 
 T = TypeVar("T", bound=BaseModel)
+
+# Models where thinking is always on and a server-side refusal fallback is
+# available: if a stage is ever declined, the API re-runs it on the
+# next-best model inside the same call instead of failing the audit.
+_FALLBACK_MODELS = ("claude-fable", "claude-mythos", "claude-opus-5")
+_FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 
 class EngineError(RuntimeError):
@@ -34,7 +40,15 @@ class EngineLLM:
             self._client = anthropic.Anthropic()
         return self._client
 
-    def structured(self, *, stage: str, system: str, prompt: str, output_model: Type[T]) -> T:
+    def structured(
+        self,
+        *,
+        stage: str,
+        system: str,
+        prompt: str,
+        output_model: Type[T],
+        effort: Optional[str] = None,
+    ) -> T:
         if self.settings.mock:
             from . import mocks
 
@@ -42,14 +56,26 @@ class EngineLLM:
 
         import anthropic
 
+        kwargs = dict(
+            model=self.settings.model,
+            max_tokens=self.settings.max_tokens,
+            system=system,
+            messages=[{"role": "user", "content": prompt}],
+            output_format=output_model,
+        )
+        if effort:
+            kwargs["output_config"] = {"effort": effort}
+
+        use_fallbacks = self.settings.fallbacks and self.settings.model.startswith(
+            _FALLBACK_MODELS
+        )
         try:
-            response = self.client.messages.parse(
-                model=self.settings.model,
-                max_tokens=self.settings.max_tokens,
-                system=system,
-                messages=[{"role": "user", "content": prompt}],
-                output_format=output_model,
-            )
+            if use_fallbacks:
+                response = self.client.beta.messages.parse(
+                    betas=[_FALLBACK_BETA], fallbacks="default", **kwargs
+                )
+            else:
+                response = self.client.messages.parse(**kwargs)
         except anthropic.AuthenticationError as e:
             raise EngineError(
                 "Claude API key missing or invalid. Set ANTHROPIC_API_KEY "

@@ -262,6 +262,115 @@ _COMPASS = schemas.Compass(
 )
 
 
+_FOUNDER_RESEARCH = schemas.FounderResearch(
+    founders=[
+        schemas.FounderProfile(
+            name="Sara Blakely",
+            known_for="Spanx",
+            origin="Started in Atlanta with US$5,000 in savings while selling fax machines door-to-door.",
+            arc=(
+                "Cut the feet off a pair of pantyhose, prototyped the product "
+                "herself, and pitched department stores in person until one "
+                "said yes. Kept full ownership for two decades while doing "
+                "her own PR."
+            ),
+            skills=[
+                schemas.FounderSkill(
+                    skill="Rejection as a daily metric",
+                    kind="mindset",
+                    how_they_used_it=(
+                        "Years of door-to-door sales taught her to count "
+                        "no's instead of fearing them; her father asked "
+                        "'what did you fail at this week?' at dinner."
+                    ),
+                    for_a_local_shop=(
+                        "Set a weekly ask quota: ten personal invitations to "
+                        "nearby offices or schools. Count the asks, not the "
+                        "yeses — the yeses follow the volume."
+                    ),
+                ),
+                schemas.FounderSkill(
+                    skill="Demo where the decision happens",
+                    kind="marketing",
+                    how_they_used_it=(
+                        "Pitched a Neiman Marcus buyer, then took her into "
+                        "the ladies' room and showed the product on herself "
+                        "— the sale closed on the spot."
+                    ),
+                    for_a_local_shop=(
+                        "Don't describe the signature item — put a sample "
+                        "tray, a taste, or a before/after photo at the exact "
+                        "spot where people decide: the doorway and the queue."
+                    ),
+                ),
+                schemas.FounderSkill(
+                    skill="Be your own first model",
+                    kind="marketing",
+                    how_they_used_it=(
+                        "Appeared in her own marketing for years instead of "
+                        "hiring models — the founder's face was the brand's "
+                        "proof."
+                    ),
+                    for_a_local_shop=(
+                        "The owner fronts the content. A shaky phone video "
+                        "of the real owner explaining the real recipe beats "
+                        "a polished stock clip every time."
+                    ),
+                ),
+            ],
+            lesson_in_one_line="The market doesn't reward the best idea; it rewards the person still asking after the tenth no.",
+            relevant_to=["streetwear", "cafe", "boba", "other"],
+            studied_on=None,
+        ),
+        schemas.FounderProfile(
+            name="Tan Passakornnatee",
+            known_for="Oishi, then Ichitan",
+            origin="Started in Thailand with small ventures before building a green-tea and restaurant empire — twice.",
+            arc=(
+                "Built Oishi into a household Thai brand, sold his stake, "
+                "then started over and built Ichitan against his own former "
+                "company. Famous for fronting his own campaigns and for "
+                "rebuilding after the 2011 floods hit his factory."
+            ),
+            skills=[
+                schemas.FounderSkill(
+                    skill="The owner is the show",
+                    kind="marketing",
+                    how_they_used_it=(
+                        "Put himself — not actors — at the center of "
+                        "promotions and prize giveaways, handing winnings "
+                        "over personally, which made every campaign a story."
+                    ),
+                    for_a_local_shop=(
+                        "Run one small, theatrical, repeatable promotion the "
+                        "owner personally delivers — a monthly free-meal "
+                        "draw handed over by name, filmed on a phone."
+                    ),
+                ),
+                schemas.FounderSkill(
+                    skill="Start again in public",
+                    kind="resilience",
+                    how_they_used_it=(
+                        "After selling Oishi and after the flood damage, he "
+                        "rebuilt openly rather than quietly — the comeback "
+                        "itself became the brand's energy."
+                    ),
+                    for_a_local_shop=(
+                        "When something breaks — a reno, a bad month, a "
+                        "menu flop — narrate the fix honestly on your "
+                        "channels. Neighborhoods root for a comeback they "
+                        "can watch."
+                    ),
+                ),
+            ],
+            lesson_in_one_line="A setback the whole street watched you climb out of is worth more than a launch nobody noticed.",
+            relevant_to=["restaurant", "cafe", "boba", "office_lunch", "family_restaurant"],
+            studied_on=None,
+        ),
+    ]
+)
+
+
 def _mock_by_model(output_model: Type[BaseModel]) -> BaseModel | None:
     table = {
         schemas.AudienceLock: _AUDIENCE,
@@ -270,6 +379,7 @@ def _mock_by_model(output_model: Type[BaseModel]) -> BaseModel | None:
         schemas.TwinStudy: _TWIN_STUDY,
         schemas.SignatureEngine: _SIGNATURE,
         schemas.Compass: _COMPASS,
+        schemas.FounderResearch: _FOUNDER_RESEARCH,
     }
     return table.get(output_model)
 
