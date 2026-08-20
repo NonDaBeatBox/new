@@ -1,5 +1,6 @@
 """The Founder Study: research, the library, and how lessons reach clients."""
 
+from pathlib import Path
 from types import SimpleNamespace
 
 from oneofone import founders, prompts
@@ -99,6 +100,44 @@ def test_founders_cli_research_and_list(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "Tan Passakornnatee" in out
     assert "Sara Blakely" not in out
+
+
+def test_founders_research_print_flag(tmp_path, capsys):
+    from oneofone.cli import main
+
+    main(["founders", "research", "--mock", "--home", str(tmp_path), "--print"])
+    out = capsys.readouterr().out
+    assert "Rejection as a daily metric" in out  # full profile rendered
+
+
+def test_founders_list_distinguishes_no_match_from_empty(tmp_path, capsys):
+    import pytest as _pytest
+
+    from oneofone.cli import main
+
+    main(["founders", "research", "--mock", "--home", str(tmp_path)])
+    capsys.readouterr()
+    main(["founders", "list", "--home", str(tmp_path), "--category", "barbershop"])
+    out = capsys.readouterr().out
+    assert "No founders tagged 'barbershop'" in out
+    assert "2 in the library" in out
+    with _pytest.raises(SystemExit):
+        main(["founders", "list", "--home", str(tmp_path), "--category", "pizza"])
+
+
+def test_cron_commit_gate_sees_untracked_library():
+    # The workflow must stage before gating: `git diff --quiet` alone is
+    # blind to the untracked founders.jsonl a first run creates.
+    text = (
+        Path(__file__).resolve().parent.parent
+        / ".github"
+        / "workflows"
+        / "founder-research.yml"
+    ).read_text(encoding="utf-8")
+    add_pos = text.index("git add founders/")
+    gate_pos = text.index("git diff --cached --quiet")
+    assert add_pos < gate_pos
+    assert "git diff --quiet -- founders/" not in text
 
 
 # -- model routing ----------------------------------------------------------

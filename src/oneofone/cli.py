@@ -184,6 +184,16 @@ def cmd_playbook(args: argparse.Namespace) -> None:
         print(f"  why: {e.why_it_works}  (source: {e.source})")
 
 
+def _print_profiles(profiles) -> None:
+    for p in profiles:
+        studied = f" · studied {p.studied_on}" if p.studied_on else ""
+        print(f"- {p.name} — {p.known_for}{studied}")
+        print(f"  {p.lesson_in_one_line}")
+        for s in p.skills:
+            print(f"    · {s.skill} ({s.kind}): {s.for_a_local_shop}")
+        print()
+
+
 def cmd_founders_research(args: argparse.Namespace) -> None:
     settings = _settings(args)
     research = _engine(settings).founder_research(count=args.count, focus=args.focus or "")
@@ -195,30 +205,41 @@ def cmd_founders_research(args: argparse.Namespace) -> None:
     total = len(founders.load(settings))
     print(f"\n  {len(added)} new founders studied · library now holds {total}.")
     print(f"  Library: {settings.founders_path}")
+    if args.print and added:
+        print()
+        added_set = {name for name in added}
+        _print_profiles([p for p in research.founders if p.name in added_set])
 
 
 def cmd_founders_list(args: argparse.Namespace) -> None:
     settings = _settings(args)
     profiles = founders.load(settings)
-    if args.category:
-        wanted = args.category.casefold()
-        profiles = [
-            p for p in profiles if any(wanted == r.casefold() for r in p.relevant_to)
-        ]
     if not profiles:
         print(
             "No founders in the library yet — study a batch with: "
             "1of1 founders research"
         )
         return
+    if args.category:
+        valid = {c.value for c in schemas.Category}
+        if args.category not in valid:
+            sys.exit(
+                f"Unknown category '{args.category}'. "
+                f"One of: {', '.join(sorted(valid))}"
+            )
+        wanted = args.category.casefold()
+        filtered = [
+            p for p in profiles if any(wanted == r.casefold() for r in p.relevant_to)
+        ]
+        if not filtered:
+            print(
+                f"No founders tagged '{args.category}' yet "
+                f"({len(profiles)} in the library)."
+            )
+            return
+        profiles = filtered
     print(f"{len(profiles)} founders in the library:\n")
-    for p in profiles:
-        studied = f" · studied {p.studied_on}" if p.studied_on else ""
-        print(f"- {p.name} — {p.known_for}{studied}")
-        print(f"  {p.lesson_in_one_line}")
-        for s in p.skills:
-            print(f"    · {s.skill} ({s.kind}): {s.for_a_local_shop}")
-        print()
+    _print_profiles(profiles)
 
 
 def cmd_street(args: argparse.Namespace) -> None:

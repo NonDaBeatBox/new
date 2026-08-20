@@ -54,12 +54,17 @@ jobs:
           fi
       - name: Commit the library
         run: |
-          if git diff --quiet -- founders/; then
+          # Stage first: founders.jsonl is UNTRACKED on the first run, and
+          # `git diff --quiet` alone is blind to untracked files.
+          git add founders/
+          if git diff --cached --quiet -- founders/; then
             echo "Nothing new to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add founders/
           git commit -m "Founder Study: new batch ($(date -u +%Y-%m-%d))"
+          # The branch may have advanced during the run; our commit only
+          # touches founders/, so a rebase is conflict-free in practice.
+          git pull --rebase origin "$GITHUB_REF_NAME"
           git push
