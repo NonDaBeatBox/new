@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1of1 — the differentiation engine</title>
+<meta name="description" content="An AI engine that finds what makes your business one of a kind, levels it up for the exact people it serves, and tracks its progress in a living file. Student-run, Bangkok × US.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #faf6ef;
+    --ink: #16130e;
+    --ink-soft: #57503f;
+    --line: #d9d2c2;
+    --hot: #e8420a;
+    --hot-soft: #fdeae2;
+    --stamp: #1a7a4a;
+    --card: #ffffff;
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.55;
+    font-size: 17px;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 72px 0; }
+  h1, h2, h3 { line-height: 1.12; letter-spacing: -0.015em; }
+  h2 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); margin-bottom: 14px; }
+  .kicker {
+    font-family: var(--mono); font-size: .78rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .14em; color: var(--hot);
+    display: block; margin-bottom: 14px;
+  }
+  .lead { color: var(--ink-soft); max-width: 640px; font-size: 1.06rem; }
+
+  /* top bar */
+  header {
+    border-bottom: 2px solid var(--ink);
+    background: var(--paper);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; gap: 16px; }
+  .logo { font-weight: 700; font-size: 1.35rem; letter-spacing: -.02em; text-decoration: none; color: var(--ink); }
+  .logo em { font-style: normal; color: var(--hot); }
+  nav { display: flex; gap: 22px; flex-wrap: wrap; }
+  nav a { color: var(--ink); text-decoration: none; font-size: .92rem; font-weight: 500; }
+  nav a:hover { color: var(--hot); }
+
+  /* hero */
+  .hero { padding: 92px 0 84px; border-bottom: 2px solid var(--ink); }
+  .hero h1 { font-size: clamp(2.4rem, 6.4vw, 4.4rem); font-weight: 700; max-width: 860px; }
+  .hero h1 .mark { color: var(--hot); }
+  .hero p.sub { margin: 22px 0 8px; font-size: clamp(1.05rem, 2vw, 1.3rem); color: var(--ink-soft); max-width: 620px; }
+  .badges { display: flex; gap: 10px; flex-wrap: wrap; margin: 26px 0 34px; }
+  .badge {
+    font-family: var(--mono); font-size: .74rem; font-weight: 600;
+    border: 1.5px solid var(--ink); border-radius: 999px; padding: 6px 14px; background: var(--card);
+  }
+  .badge.hot { background: var(--hot); border-color: var(--hot); color: #fff; }
+  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; text-decoration: none; font-weight: 700; font-size: 1rem;
+    padding: 14px 26px; border-radius: 10px; border: 2px solid var(--ink); color: var(--ink);
+    background: var(--card); transition: transform .08s ease;
+  }
+  .btn:hover { transform: translate(-1px, -1px); }
+  .btn.primary { background: var(--ink); color: var(--paper); box-shadow: 4px 4px 0 var(--hot); }
+  .fineprint { margin-top: 30px; font-family: var(--mono); font-size: .74rem; color: var(--ink-soft); }
+
+  /* problem strip */
+  .strip { background: var(--ink); color: var(--paper); padding: 56px 0; }
+  .strip h2 { color: var(--paper); }
+  .strip p { color: #c9c2b2; max-width: 700px; font-size: 1.08rem; }
+  .strip strong { color: var(--paper); }
+
+  /* doors */
+  .doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; margin-top: 34px; }
+  .door {
+    background: var(--card); border: 2px solid var(--ink); border-radius: 16px; padding: 30px 28px;
+    box-shadow: 6px 6px 0 var(--line);
+  }
+  .door h3 { font-size: 1.35rem; margin: 6px 0 12px; }
+  .door .tag { font-family: var(--mono); font-size: .72rem; font-weight: 600; color: var(--hot); text-transform: uppercase; letter-spacing: .12em; }
+  .door p { color: var(--ink-soft); font-size: .98rem; }
+  .door ul { margin: 14px 0 0 18px; color: var(--ink-soft); font-size: .95rem; }
+  .door li { margin-bottom: 6px; }
+
+  /* engine modules */
+  .lock-banner {
+    border: 2px dashed var(--hot); background: var(--hot-soft); border-radius: 14px;
+    padding: 20px 24px; margin: 34px 0 26px; display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap;
+  }
+  .lock-banner .num { font-family: var(--mono); font-weight: 600; color: var(--hot); }
+  .modules { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+  .module { background: var(--card); border: 2px solid var(--ink); border-radius: 14px; padding: 24px 22px; }
+  .module .num { font-family: var(--mono); font-size: .74rem; font-weight: 600; color: var(--hot); }
+  .module h3 { font-size: 1.12rem; margin: 8px 0 8px; }
+  .module p { color: var(--ink-soft); font-size: .93rem; }
+  .module .note { margin-top: 12px; font-family: var(--mono); font-size: .72rem; color: var(--stamp); }
+
+  /* scores demo */
+  .scores { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 14px; }
+  .score {
+    font-family: var(--mono); border: 2px solid var(--ink); border-radius: 12px;
+    padding: 12px 18px; background: var(--paper); font-size: .85rem;
+  }
+  .score b { font-size: 1.45rem; display: block; }
+  .score.hot b { color: var(--hot); }
+
+  /* founder study */
+  .founder { background: var(--card); border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+  .founder-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: start; }
+  .quotecard {
+    border: 2px solid var(--ink); border-radius: 14px; padding: 24px; background: var(--paper);
+    box-shadow: 6px 6px 0 var(--hot);
+  }
+  .quotecard p { font-size: 1.05rem; font-weight: 500; }
+  .quotecard .who { margin-top: 12px; font-family: var(--mono); font-size: .74rem; color: var(--ink-soft); }
+  .unpriced {
+    display: inline-block; margin-top: 18px; font-family: var(--mono); font-size: .74rem; font-weight: 600;
+    border: 1.5px solid var(--stamp); color: var(--stamp); border-radius: 6px; padding: 5px 10px;
+    transform: rotate(-1.5deg); background: var(--card);
+  }
+
+  /* pricing */
+  .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; margin-top: 30px; }
+  .pricecard { background: var(--card); border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; }
+  .pricecard header { position: static; border-bottom: 2px solid var(--ink); background: var(--ink); color: var(--paper); padding: 14px 22px; font-weight: 700; }
+  .pricecard table { width: 100%; border-collapse: collapse; }
+  .pricecard td { padding: 14px 22px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: .95rem; }
+  .pricecard tr:last-child td { border-bottom: none; }
+  .pricecard .amt { font-family: var(--mono); font-weight: 600; white-space: nowrap; width: 34%; }
+  .pricecard .free { color: var(--stamp); }
+  .pricecard .pay { padding: 12px 22px 18px; font-family: var(--mono); font-size: .74rem; color: var(--ink-soft); }
+  .trust { margin-top: 26px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .trust div { border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 16px; font-size: .88rem; background: var(--card); }
+
+  /* promise */
+  .promise { background: var(--ink); color: var(--paper); }
+  .promise h2 { color: var(--paper); }
+  .promise .big {
+    font-size: clamp(1.3rem, 3vw, 1.9rem); font-weight: 700; max-width: 760px; line-height: 1.35;
+  }
+  .promise .big em { font-style: normal; color: var(--hot); }
+  .promise p.rest { margin-top: 18px; color: #c9c2b2; max-width: 700px; }
+
+  /* street + team */
+  .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; }
+  .teamcard { border: 2px solid var(--ink); border-radius: 14px; background: var(--card); padding: 24px; }
+  .teamcard h3 { font-size: 1.05rem; margin-bottom: 8px; }
+  .teamcard p { font-size: .92rem; color: var(--ink-soft); }
+  .placeholder {
+    margin-top: 14px; border: 2px dashed var(--line); border-radius: 10px; padding: 14px;
+    font-family: var(--mono); font-size: .74rem; color: var(--ink-soft); text-align: center;
+  }
+
+  footer { border-top: 2px solid var(--ink); padding: 36px 0 48px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; align-items: baseline; }
+  footer p { font-family: var(--mono); font-size: .74rem; color: var(--ink-soft); max-width: 640px; }
+
+  @media (max-width: 760px) {
+    section { padding: 52px 0; }
+    .founder-grid { grid-template-columns: 1fr; }
+    nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#top">1<em>of</em>1</a>
+    <nav>
+      <a href="#doors">Two doors</a>
+      <a href="#engine">The engine</a>
+      <a href="#founders">Founder Study</a>
+      <a href="#pricing">Prices</a>
+      <a href="#team">Team</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <h1>Become the place nobody can <span class="mark">confuse</span> with anyone else.</h1>
+    <p class="sub">1of1 is an AI engine that finds what makes your business one of a kind, levels
+    it up for the exact people it serves, and tracks your progress in a living file.</p>
+    <div class="badges">
+      <span class="badge hot">Student-run · AI-powered · said out loud</span>
+      <span class="badge">Bangkok 🇹🇭 × US 🇺🇸</span>
+      <span class="badge">Free report card first</span>
+    </div>
+    <div class="cta-row">
+      <a class="btn primary" href="#pricing">Get your free Report Card</a>
+      <a class="btn" href="#engine">See how the engine works</a>
+    </div>
+    <p class="fineprint">ONE OF ONE ("1of1") is a working name — we're checking domains and handles before printing shirts.</p>
+  </div>
+</section>
+
+<section class="strip">
+  <div class="wrap">
+    <h2>Everyone's getting the same advice.</h2>
+    <p>Small businesses and new founders get generic tips. AI tools give everyone the same answers,
+    so every shop ends up looking like every other shop. <strong>Nobody is helping you become the
+    place people can't confuse with anyone else.</strong> That's the whole job here.</p>
+  </div>
+</section>
+
+<section id="doors">
+  <div class="wrap">
+    <span class="kicker">Who it's for</span>
+    <h2>Two doors in.</h2>
+    <p class="lead">Whether you're staring at a blank notebook or standing behind a counter you already own.</p>
+    <div class="doors">
+      <div class="door">
+        <span class="tag">Door 1 · Starting from zero</span>
+        <h3>The Compass</h3>
+        <p>You have an idea and no direction. We research your area, your market, and what's moving
+        in culture right now — and turn it into a starting direction and your first 30 moves,
+        cheap reality checks first, so a bad idea dies by move 10 for the price of a bus fare.</p>
+      </div>
+      <div class="door">
+        <span class="tag">Door 2 · Already running</span>
+        <h3>The Full Audit</h3>
+        <p>You run a cafe, boba shop, restaurant, barbershop, streetwear spot — or an adult-facing
+        place like a family restaurant or an office-lunch kitchen. You get the full engine below,
+        aimed at the specific crowd you should be winning.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="engine">
+  <div class="wrap">
+    <span class="kicker">The engine</span>
+    <h2>First we lock who you actually serve.<br>Then everything aims at them.</h2>
+    <div class="lock-banner">
+      <span class="num">STEP 0 — THE AUDIENCE LOCK</span>
+      <span>One specific group — Gen-Z students, office workers on lunch break, families, retirees,
+      tourists — never "everyone." Serving a specific group well beats chasing everyone.</span>
+    </div>
+    <div class="modules">
+      <div class="module">
+        <span class="num">01</span>
+        <h3>The Report Card</h3>
+        <p>An honest audit from your public data — reviews, socials, menu, pricing vs your street.
+        Fun, specific, a little cheeky. The free teaser is how most people meet us.</p>
+        <div class="scores">
+          <div class="score hot"><b>54/100</b>1of1 Score</div>
+          <div class="score"><b>71/100</b>Sameness Score</div>
+        </div>
+      </div>
+      <div class="module">
+        <span class="num">02</span>
+        <h3>The Lens Panel</h3>
+        <p>Your shop through five sets of eyes matched to your locked crowd — a regular, a first-timer,
+        a parent or a tourist, a rival owner, "the internet."</p>
+        <div class="note">✓ Always labeled: AI-simulated perspectives, never real customers.</div>
+      </div>
+      <div class="module">
+        <span class="num">03</span>
+        <h3>The Twin Study</h3>
+        <p>Businesses winning with your exact crowd elsewhere in the world. We extract the fundamentals
+        — posting rhythm, pricing psychology, loyalty mechanics, formats — from public info only.</p>
+        <div class="note">✓ Learn from, never trash.</div>
+      </div>
+      <div class="module">
+        <span class="num">04</span>
+        <h3>The Signature Engine</h3>
+        <p>A sameness map of what everyone nearby already does, your own story and quirks mined,
+        then 2–3 signature moves only you could own.</p>
+        <div class="note">✓ Every move answers: what customer desire does this serve?</div>
+      </div>
+      <div class="module">
+        <span class="num">05</span>
+        <h3>The Progress File</h3>
+        <p>A living file you can open anytime — score over time, what you changed, what moved,
+        next moves — refreshed with a monthly re-audit.</p>
+      </div>
+      <div class="module">
+        <span class="num">+</span>
+        <h3>The human layer</h3>
+        <p>Real students in your real city: visit, taste, film, mystery-shop, tell the truth.
+        For young-audience spots we run your product past actual teens — the thing no AI can fake.
+        For adult-facing spots, real adults from our networks test instead. We always say plainly
+        which check you're getting.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="founder" id="founders">
+  <div class="wrap founder-grid">
+    <div>
+      <span class="kicker">New · The Founder Study</span>
+      <h2>Your report carries the skills of people who've already done it.</h2>
+      <p class="lead">Our engine's deepest research setting studies successful entrepreneurs from the
+      public record — how they started, the skills that actually did the work — and translates each
+      skill into something a small local shop can do <em>this month</em>. A fresh batch joins the
+      library every couple of days, and matched lessons flow into your signature moves and compass
+      automatically.</p>
+      <span class="unpriced">INCLUDED WHILE WE TEST IT — UNPRICED</span>
+    </div>
+    <div class="quotecard">
+      <p>"The market doesn't reward the best idea; it rewards the person still asking after the
+      tenth no."</p>
+      <p class="who">— from the library: a founder who started with US$5,000 and a door-to-door
+      sales job. Public record only. Respect always.</p>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <span class="kicker">Prices · public, like we promised</span>
+    <h2>Free value first. Pay only to upgrade.</h2>
+    <div class="price-grid">
+      <div class="pricecard">
+        <header>🇺🇸 United States</header>
+        <table>
+          <tr><td class="amt free">Free</td><td>Teaser Report Card</td></tr>
+          <tr><td class="amt">US $79</td><td>Full report — the Compass or the full audit</td></tr>
+          <tr><td class="amt">US $39/mo</td><td>Content engine + Progress File + monthly re-audit. Cancel anytime</td></tr>
+          <tr><td class="amt">US $199</td><td>Field layer — real visit, real testers, filming day</td></tr>
+        </table>
+        <p class="pay">Pay by card or Stripe. Real receipts.</p>
+      </div>
+      <div class="pricecard">
+        <header>🇹🇭 Thailand</header>
+        <table>
+          <tr><td class="amt free">ฟรี</td><td>สมุดพกฉบับชิม (teaser Report Card)</td></tr>
+          <tr><td class="amt">1,490 บาท</td><td>รายงานฉบับเต็ม — เข็มทิศ หรือออดิทเต็ม</td></tr>
+          <tr><td class="amt">790 บาท/เดือน</td><td>เครื่องยนต์คอนเทนต์ + แฟ้มความคืบหน้า + รีออดิททุกเดือน ยกเลิกได้ทุกเมื่อ</td></tr>
+          <tr><td class="amt">3,900 บาท</td><td>ภาคสนาม — ลงพื้นที่จริง ผู้ทดสอบตัวจริง วันถ่ายทำ</td></tr>
+        </table>
+        <p class="pay">จ่ายผ่านพร้อมเพย์ (QR) หรือโอนธนาคาร ใบเสร็จจริง</p>
+      </div>
+    </div>
+    <div class="trust">
+      <div>💸 Prices public, right here</div>
+      <div>📋 Exact deliverables listed</div>
+      <div>🚫 No contracts, cancel anytime</div>
+      <div>🧾 Real receipts, every time</div>
+    </div>
+  </div>
+</section>
+
+<section class="promise">
+  <div class="wrap">
+    <span class="kicker">The honest part</span>
+    <h2>What we never promise</h2>
+    <p class="big">Results. No "10× your sales." We promise the research, the plan, the signature
+    moves, and the tracking file. <em>Outcomes belong to the owner.</em></p>
+    <p class="rest">And one more thing said out loud: we're students, and the engine is AI-powered.
+    That's not a secret — it's what explains the price honestly.</p>
+  </div>
+</section>
+
+<section id="team">
+  <div class="wrap split">
+    <div>
+      <span class="kicker">Free · How you found us</span>
+      <h2>The Street Index</h2>
+      <p class="lead">A published seasonal scoreboard of one neighborhood's shops — who's the most
+      themselves, who's blending in. Free, public, and every shop on it can claim its full report.
+      If your street's been scored, your card is waiting.</p>
+    </div>
+    <div>
+      <span class="kicker">The team</span>
+      <h2>Real names, real faces.</h2>
+      <div class="teamcard">
+        <h3>🇹🇭 Bangkok side — ISB ×2</h3>
+        <p>Thai outreach, Bangkok field work, Thai-language everything.</p>
+        <div class="placeholder">[ names · faces · school — trust rule: they go here before launch ]</div>
+      </div>
+      <br>
+      <div class="teamcard">
+        <h3>🇺🇸 US side — Blair</h3>
+        <p>US outreach, US field work, product and AI pipeline.</p>
+        <div class="placeholder">[ names · faces · school — trust rule: they go here before launch ]</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#top">1<em>of</em>1</a>
+    <p>Built from public data. Simulated perspectives are always labeled. Every audit makes the
+    next one sharper — Bangkok and the US feed one playbook. Contact: [ add the real inbox and
+    LINE OA before launch ].</p>
+  </div>
+</footer>
+
+</body>
+</html>
