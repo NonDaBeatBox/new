@@ -81,6 +81,24 @@ stays honest:
 1of1 audit shops/my-first-shop.yaml --changed "Replied to 10 reviews" --changed "Started the 10:45 LINE post"
 ```
 
+## One file, the whole engine
+
+Everything above also ships combined into a single runnable file:
+**`1of1.py`** at the repo root. It's the entire engine — config,
+guardrails, schemas, the Claude layer, mocks, prompts, playbook, founder
+study, renderer, progress files, and the CLI — in one flat file you can
+read top to bottom, copy anywhere, or send to someone:
+
+```bash
+python 1of1.py audit examples/us-barbershop.yaml --mock --print
+python 1of1.py founders research --mock
+```
+
+It's generated, not hand-maintained: `python tools/bundle.py` rebuilds it
+from `src/oneofone/`, and a test fails CI if the committed copy ever
+drifts from the package — so the one-file version is always the current
+engine, never a stale copy. Edit the package, rerun the bundler.
+
 ## The commands
 
 | Command | What it does |
@@ -204,6 +222,8 @@ src/oneofone/
   cli.py         the 1of1 command
 examples/        three filled intakes to play with
 founders/        the committed founder library (auto-grown every 2 days)
+1of1.py          the whole engine as ONE file (generated — see tools/bundle.py)
+tools/bundle.py  rebuilds 1of1.py from the package
 tests/           the whole pipeline in mock mode, incl. trust-rule tests
 docs/            the founding brief + how the engine works
 ```
