@@ -9,6 +9,7 @@ advice sharpens with every client. Bangkok and the US feed the same file.
 from __future__ import annotations
 
 import json
+import re
 from datetime import date
 from typing import List
 
@@ -18,6 +19,7 @@ from .schemas import (
     Category,
     CompassResult,
     PlaybookEntry,
+    ProgressEntry,
 )
 
 
@@ -44,23 +46,47 @@ def load(settings: Settings) -> List[PlaybookEntry]:
     return entries
 
 
+# Function words that pass the len > 3 filter but carry no audience meaning.
+_STOPWORDS = {
+    "with", "that", "this", "from", "they", "them", "their", "there",
+    "have", "your", "who", "and", "the", "for", "about", "into", "near",
+    "around", "every", "each", "some", "most", "other",
+}
+
+# The Thai Unicode block, U+0E00–U+0E7F.
+_THAI_RUN = re.compile(r"[฀-๿]{4,}")
+
+
+def _audience_overlap(a: str, b: str) -> bool:
+    """One shared meaningful word matches ('Bangkok office workers' vs
+    'office lunch crowd'). Thai writes without spaces, so exact tokens never
+    repeat across independently generated strings — fall back to any shared
+    4+ character Thai run instead."""
+    a_l, b_l = a.lower(), b.lower()
+    words_a = {w for w in a_l.split() if len(w) > 3 and w not in _STOPWORDS}
+    words_b = {w for w in b_l.split() if len(w) > 3 and w not in _STOPWORDS}
+    if words_a & words_b:
+        return True
+    for run in _THAI_RUN.findall(a_l):
+        for i in range(len(run) - 3):
+            if run[i : i + 4] in b_l:
+                return True
+    return False
+
+
 def notes_for(settings: Settings, *, category: Category, audience: str) -> str:
     """Compact prompt-injectable lines from past runs for similar shops.
 
-    Match on category first; fall back to loose audience word overlap so a
-    'Bangkok office workers' shop still learns from 'office lunch crowd'
-    entries. Cap at 12 lines to keep prompts lean.
+    Match on same category, or on audience overlap: one shared meaningful
+    word in English, any shared 4+ character run in Thai (see
+    _audience_overlap). Cap at 12 lines to keep prompts lean.
     """
     entries = load(settings)
     if not entries:
         return ""
-    audience_words = {w for w in audience.lower().split() if len(w) > 3}
 
     def matches(e: PlaybookEntry) -> bool:
-        if e.category == category:
-            return True
-        entry_words = set(e.audience.lower().split())
-        return len(audience_words & entry_words) >= 2
+        return e.category == category or _audience_overlap(audience, e.audience)
 
     lines = [
         f"- [{e.category.value} / {e.audience} / {e.city}] {e.technique} — {e.why_it_works}"
@@ -119,5 +145,40 @@ def learn_from_audit(settings: Settings, result: AuditResult) -> int:
 
 def learn_from_compass(settings: Settings, result: CompassResult) -> int:
     entries = _twin_entries(result)
+    _append(settings, entries)
+    return len(entries)
+
+
+def learn_from_progress(
+    settings: Settings,
+    result: AuditResult,
+    previous: ProgressEntry,
+    latest: ProgressEntry,
+) -> int:
+    """Turn a re-audit into outcome entries: what the owner changed, with the
+    observed score movement. This is the 'what actually worked' half of the
+    playbook — proposals come from twins and signatures; outcomes come from
+    here. The delta is encoded so later prompts can weigh a change that
+    moved the score against one that didn't."""
+    if not latest.changed:
+        return 0
+    delta = latest.one_of_one_score - previous.one_of_one_score
+    entries = [
+        PlaybookEntry(
+            day=latest.day,
+            city=result.intake.city,
+            country=result.intake.country,
+            category=result.intake.category,
+            audience=result.audience.audience,
+            technique=change,
+            kind="owner_change",
+            why_it_works=(
+                f"observed outcome: 1of1 score moved {delta:+d} "
+                "in the period after this change"
+            ),
+            source="progress",
+        )
+        for change in latest.changed
+    ]
     _append(settings, entries)
     return len(entries)

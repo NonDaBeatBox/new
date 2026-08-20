@@ -8,6 +8,7 @@ it serves.
 
 from __future__ import annotations
 
+import unicodedata
 from datetime import date
 from enum import Enum
 from typing import List, Optional
@@ -107,7 +108,14 @@ class BusinessIntake(BaseModel):
     def resolved_slug(self) -> str:
         if self.slug:
             return self.slug
-        keep = [c.lower() if c.isalnum() else "-" for c in self.name]
+        # Combining marks (Thai tone/vowel marks) fail isalnum() but are part
+        # of the word — keep them so บ้าน and บ่าน get distinct slugs.
+        keep = [
+            c.lower()
+            if c.isalnum() or unicodedata.category(c) in ("Mn", "Mc")
+            else "-"
+            for c in self.name
+        ]
         slug = "".join(keep)
         while "--" in slug:
             slug = slug.replace("--", "-")
@@ -340,4 +348,8 @@ class PlaybookEntry(BaseModel):
     technique: str
     kind: str
     why_it_works: str
-    source: str = Field(description="Where it came from: 'twin_study', 'signature', 'field'.")
+    source: str = Field(
+        description="Where it came from: 'twin_study', 'signature', "
+        "'progress' (an owner change with its observed score movement), "
+        "or 'field'."
+    )

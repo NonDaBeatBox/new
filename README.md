@@ -14,25 +14,27 @@ every module at that one group.
 ## The pipeline
 
 ```
-                      ┌────────────────────┐
-       intake ──────► │  THE AUDIENCE LOCK │  one specific group, never "everyone"
-   (public data +     └─────────┬──────────┘
-    owner's story)              │ every stage below aims at this group
-        ┌───────────────────────┼─────────────────────────┐
-        ▼ audit door            ▼                          ▼ compass door
-┌───────────────┐   ┌───────────────────┐        ┌──────────────────┐
-│ REPORT CARD   │   │ LENS PANEL        │        │ TWIN STUDY       │
-│ 1of1 Score +  │   │ simulated eyes,   │        │ what wins with   │
-│ Sameness Score│   │ matched to crowd  │        │ this crowd       │
-└───────┬───────┘   └────────┬──────────┘        │ elsewhere        │
-        │                    │                   └────────┬─────────┘
-        ▼                    ▼                            ▼
-┌────────────────────────────────────┐          ┌──────────────────┐
-│ SIGNATURE ENGINE                   │          │ THE COMPASS      │
-│ sameness map + owner's own story   │          │ direction +      │
-│ = 2-3 moves only they could own    │          │ first 30 moves   │
-└────────────────┬───────────────────┘          └────────┬─────────┘
-                 ▼                                       ▼
+                        ┌────────────────────┐
+         intake ──────► │  THE AUDIENCE LOCK │  one specific group, never "everyone"
+     (public data +     └─────────┬──────────┘
+      owner's story)              │ every stage below aims at this group
+          ┌───────────────────────┴──────────────┐
+          ▼ audit door                           ▼ compass door
+┌─────────────────────────────────────┐   ┌──────────────────┐
+│ REPORT CARD    LENS PANEL           │   │ TWIN STUDY       │
+│ 1of1 Score +   simulated eyes,      │   │ what wins with   │
+│ Sameness Score matched to the crowd │   │ this crowd       │
+│                                     │   │ elsewhere        │
+│ TWIN STUDY: what wins elsewhere     │   └────────┬─────────┘
+└───────┬─────────────────────┬───────┘            │
+        │ report card         │ twin study         ▼
+        ▼                     ▼            ┌──────────────────┐
+┌────────────────────────────────────┐     │ THE COMPASS      │
+│ SIGNATURE ENGINE                   │     │ direction +      │
+│ sameness map + owner's own story   │     │ first 30 moves   │
+│ = 2-3 moves only they could own    │     └────────┬─────────┘
+└────────────────┬───────────────────┘              │
+                 ▼                                  ▼
         ┌─────────────────────────────────────────────────────┐
         │ PROGRESS FILE (living file, re-audited monthly)     │
         │ PLAYBOOK DB (what worked, for whom — the moat)      │
@@ -91,15 +93,18 @@ stays honest:
 | `1of1 playbook` | What the engine has learned across all clients |
 | `1of1 street "<name>" a.yaml b.yaml ...` | The Street Index: teaser a whole street into a public scoreboard |
 
-Shared flags: `--mock` (canned outputs, no API), `--model` (override the
-Claude model), `--home` (where `clients/` and `playbook/` land),
-`--print` (dump the markdown to the terminal).
+Flags shared by the run commands (`teaser`, `audit`, `compass`, `street`):
+`--mock` (canned outputs, no API), `--model` (override the Claude model),
+`--home` (where `clients/` and `playbook/` land), `--print` (dump the
+markdown to the terminal). `progress` and `playbook` take `--home` only.
 
 ## How it gets smarter
 
 Every audit and compass run appends what it learned — technique, why it
-works, for which kind of shop, in which city — to `playbook/playbook.jsonl`.
-Later runs for similar shops get those lines injected into their prompts.
+works, for which kind of shop, in which city — to `playbook/playbook.jsonl`,
+and every re-audit adds outcomes: what the owner actually changed, with the
+score movement observed afterwards. Later runs for similar shops get those
+lines injected into their prompts.
 Running in Bangkok and the US at the same time doubles the learning. That
 database is the moat, which is why `playbook/` and `clients/` are
 **gitignored**: client data and learnings live in private storage, never in
@@ -118,7 +123,8 @@ a shared repo.
   business's soul. Learn from, never trash.
 - **Student-run and AI-powered, said out loud.** It's in the footer of
   every report; it explains the price honestly.
-- **Prices public.** Both price lists render into every teaser:
+- **Prices public.** Both price lists are published here and on the site;
+  each teaser renders the list matching the intake's country:
 
 | | US | Thailand |
 |---|---|---|
@@ -143,6 +149,7 @@ into it.
 ```
 src/oneofone/
   schemas.py     typed models for intake + every stage output
+  config.py      runtime settings: model, mock, home (env-overridable)
   pipeline.py    the engine: stages + the two doors
   prompts.py     per-stage prompts (audience lock injected everywhere)
   guardrails.py  the non-negotiables, injected into every prompt

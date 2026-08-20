@@ -1,16 +1,16 @@
 """The one place the engine talks to Claude.
 
 Every stage calls `EngineLLM.structured()` with a Pydantic model; the API's
-structured-output mode guarantees the response parses into it. Mock mode
-returns canned outputs so the whole pipeline (and the test suite) runs
-without an API key.
+structured-output mode means the response either parses into it or fails
+here with a clear, user-facing error. Mock mode returns canned outputs so
+the whole pipeline (and the test suite) runs without an API key.
 """
 
 from __future__ import annotations
 
 from typing import Type, TypeVar
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from .config import Settings
 
@@ -70,6 +70,23 @@ class EngineLLM:
             raise EngineError(
                 f"Could not reach the Claude API during the '{stage}' stage. "
                 "Check your network and retry."
+            ) from e
+        except TypeError as e:
+            # The SDK raises a bare TypeError (not AuthenticationError) when
+            # no credentials resolve at all — the most common first-run state.
+            if "Could not resolve authentication method" in str(e):
+                raise EngineError(
+                    "No Claude API key found. Set ANTHROPIC_API_KEY "
+                    "(see .env.example), or run with --mock to try the "
+                    "pipeline without API calls."
+                ) from e
+            raise
+        except ValidationError as e:
+            raise EngineError(
+                f"The '{stage}' stage returned output that didn't fit its "
+                "schema — this can happen when a response is cut short or "
+                "declined mid-stream. Re-run the command; finished stages "
+                "are cheap to redo."
             ) from e
 
         if response.stop_reason == "refusal":

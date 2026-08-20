@@ -63,12 +63,18 @@ checks first, so a bad idea dies by move 10 for the price of a bus fare.
 
 `playbook.py` appends every extracted twin technique and every accepted
 signature move to `playbook/playbook.jsonl` with its city, category, and
-audience. Before the Signature Engine and Compass stages run,
-`playbook.notes_for()` pulls up to 12 matching lines (same category, or
-2+ overlapping audience words) and injects them as *"leads, not law."*
-So the tenth cafe audit is sharper than the first, and a Bangkok learning
-can surface in a Maryland report. This file is gitignored: learnings and
-client data live in private storage.
+audience — those are the *proposals*. Re-audits add the *outcomes*: when
+an owner reports what they changed (`--changed`), each change lands in
+the playbook with the 1of1-score movement observed afterwards (source
+`progress`), so "what actually worked" accumulates next to "what we
+suggested." Before the Signature Engine and Compass stages run,
+`playbook.notes_for()` pulls up to 12 matching lines — same category, or
+audience overlap (one shared meaningful word in English; Thai has no
+spaces between words, so any shared 4+ character run counts instead) —
+and injects them as *"leads, not law."* So the tenth cafe audit is
+sharper than the first, and a Bangkok learning can surface in a Maryland
+report. This file is gitignored: learnings and client data live in
+private storage.
 
 ## The living file
 

@@ -14,6 +14,7 @@ Add --mock to any run to use canned outputs (no API key, no cost).
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -136,8 +137,7 @@ def cmd_compass(args: argparse.Namespace) -> None:
             file=sys.stderr,
         )
     result = _engine(settings).run_compass(intake)
-    directory = progress.client_dir(settings, intake.resolved_slug())
-    directory.mkdir(parents=True, exist_ok=True)
+    directory = progress.claim_client_dir(settings, intake)
     out = directory / "compass.md"
     out.write_text(render.compass_report(result), encoding="utf-8")
     print(f"\n  {intake.name} — {result.compass.positioning}")
@@ -158,7 +158,20 @@ def cmd_playbook(args: argparse.Namespace) -> None:
     settings = _settings(args)
     entries = playbook.load(settings)
     if args.category:
-        entries = [e for e in entries if e.category.value == args.category]
+        valid = {c.value for c in schemas.Category}
+        if args.category not in valid:
+            sys.exit(
+                f"Unknown category '{args.category}'. "
+                f"One of: {', '.join(sorted(valid))}"
+            )
+        filtered = [e for e in entries if e.category.value == args.category]
+        if entries and not filtered:
+            print(
+                f"No entries for category '{args.category}' yet "
+                f"({len(entries)} entries total)."
+            )
+            return
+        entries = filtered
     if not entries:
         print("Playbook is empty so far — it fills up as audits run.")
         return
@@ -181,8 +194,11 @@ def cmd_street(args: argparse.Namespace) -> None:
         print(_summary(result))
     language = rows[0][0].language.value if rows else "en"
     out = Path(args.out)
-    out.write_text(render.street_index(args.street, rows, language), encoding="utf-8")
+    markdown = render.street_index(args.street, rows, language)
+    out.write_text(markdown, encoding="utf-8")
     print(f"\n  Street Index written to {out}")
+    if args.print:
+        print("\n" + markdown)
 
 
 # -- parser -----------------------------------------------------------------
@@ -249,6 +265,10 @@ def main(argv: list[str] | None = None) -> None:
         args.fn(args)
     except EngineError as e:
         sys.exit(f"\n{e}")
+    except BrokenPipeError:
+        # Output piped into head/less and closed early — exit quietly.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        sys.exit(0)
 
 
 if __name__ == "__main__":
