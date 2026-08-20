@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets
+.env
+
+# Client data — real business audits live here. Never commit client data
+# to a shared repo; keep it in private storage (or a private data repo).
+clients/
+
+# The playbook database is the moat. Same rule: private storage only.
+playbook/

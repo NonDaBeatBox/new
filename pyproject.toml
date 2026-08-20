@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oneofone"
+version = "0.1.0"
+description = "1of1 — an AI engine that finds what makes a business one of a kind, levels it up for the exact people it serves, and tracks its progress in a living file."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Proprietary" }
+authors = [{ name = "The 1of1 Team" }]
+dependencies = [
+    "anthropic>=0.125.0",
+    "pydantic>=2.7",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+"1of1" = "oneofone.cli:main"
+oneofone = "oneofone.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

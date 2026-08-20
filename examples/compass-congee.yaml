@@ -1,0 +1,28 @@
+# Example intake: a starting-from-zero founder (compass door).
+# Everything here is fictional.
+
+name: "Morning Pot (working name)"
+slug: "morning-pot"
+door: compass
+category: restaurant
+city: "Phrom Phong, Bangkok"
+country: th
+language: en
+
+audience_hint: "office workers, maybe?"
+idea: >
+  A tiny congee counter that only does mornings. I love making congee,
+  my aunt taught me, and nobody near the office towers does a real hot
+  breakfast that isn't a convenience store.
+owner_story: >
+  Second-year university student, family ran a rice porridge cart in
+  Chiang Mai for a decade before moving to Bangkok.
+quirks: >
+  The family's chili-ginger oil recipe. I wake up at 5am anyway for
+  swim practice.
+
+public_data:
+  street: >
+    Three office towers within 300m of the soi I'm looking at. A 7-Eleven
+    and two coffee stands, no sit-down breakfast within 500m. Foot
+    traffic heavy 7:00-9:30 on weekdays, dead on weekends.

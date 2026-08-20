@@ -1,0 +1,89 @@
+"""The one place the engine talks to Claude.
+
+Every stage calls `EngineLLM.structured()` with a Pydantic model; the API's
+structured-output mode guarantees the response parses into it. Mock mode
+returns canned outputs so the whole pipeline (and the test suite) runs
+without an API key.
+"""
+
+from __future__ import annotations
+
+from typing import Type, TypeVar
+
+from pydantic import BaseModel
+
+from .config import Settings
+
+T = TypeVar("T", bound=BaseModel)
+
+
+class EngineError(RuntimeError):
+    """A stage could not produce its output. Message is user-facing."""
+
+
+class EngineLLM:
+    def __init__(self, settings: Settings):
+        self.settings = settings
+        self._client = None
+
+    @property
+    def client(self):
+        if self._client is None:
+            import anthropic
+
+            self._client = anthropic.Anthropic()
+        return self._client
+
+    def structured(self, *, stage: str, system: str, prompt: str, output_model: Type[T]) -> T:
+        if self.settings.mock:
+            from . import mocks
+
+            return mocks.build(stage, output_model)
+
+        import anthropic
+
+        try:
+            response = self.client.messages.parse(
+                model=self.settings.model,
+                max_tokens=self.settings.max_tokens,
+                system=system,
+                messages=[{"role": "user", "content": prompt}],
+                output_format=output_model,
+            )
+        except anthropic.AuthenticationError as e:
+            raise EngineError(
+                "Claude API key missing or invalid. Set ANTHROPIC_API_KEY "
+                "(see .env.example), or run with --mock to try the pipeline "
+                "without API calls."
+            ) from e
+        except anthropic.RateLimitError as e:
+            raise EngineError(
+                f"Rate limited by the Claude API during the '{stage}' stage. "
+                "Wait a minute and re-run — finished stages are cheap to redo."
+            ) from e
+        except anthropic.APIStatusError as e:
+            raise EngineError(
+                f"Claude API error during the '{stage}' stage "
+                f"(HTTP {e.status_code}): {e.message}"
+            ) from e
+        except anthropic.APIConnectionError as e:
+            raise EngineError(
+                f"Could not reach the Claude API during the '{stage}' stage. "
+                "Check your network and retry."
+            ) from e
+
+        if response.stop_reason == "refusal":
+            detail = ""
+            if response.stop_details and response.stop_details.explanation:
+                detail = f" ({response.stop_details.explanation})"
+            raise EngineError(
+                f"The model declined the '{stage}' stage{detail}. "
+                "Check the intake for anything that reads as a real person's "
+                "private data and re-run."
+            )
+        if response.parsed_output is None:
+            raise EngineError(
+                f"The '{stage}' stage returned no structured output "
+                f"(stop_reason={response.stop_reason}). Re-run the command."
+            )
+        return response.parsed_output

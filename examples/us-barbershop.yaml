@@ -1,0 +1,41 @@
+# Example intake: an already-running US barbershop (audit door, English report).
+# Everything here is fictional but shaped like real street data.
+
+name: "Fade Theory"
+slug: "fade-theory-silver-spring"
+door: audit
+category: barbershop
+city: "Silver Spring, MD"
+country: us
+language: en
+
+audience_hint: "high schoolers and college guys"
+owner_story: >
+  Marcus cut hair through college on a folding chair in his dorm. He
+  opened Fade Theory six years ago two blocks from his old high school
+  and still lets seniors book a free cut the week of prom.
+quirks: >
+  A wall of Polaroids of every first haircut he's given a kid. Marcus
+  narrates fades like a sports commentator when the shop is full.
+  Saturday mornings have a strict "dad chair" — dads wait in one specific
+  chair and everyone teases them.
+
+public_data:
+  reviews: >
+    Google 4.7 (340 reviews). "Only person I trust with my fade" (5*).
+    "Books out two weeks, walk-ins basically impossible" (4*). "Prices
+    went up twice this year" (3*). "The Polaroid wall got me emotional,
+    my son's first cut is up there" (5*).
+  socials: >
+    Instagram 3,800 followers, posts 2-3 transformations a week, decent
+    reach but captions are just emoji. No TikTok. Booking link in bio
+    works.
+  menu: >
+    Fade $35, kids cut $25, beard lineup $15, full service $55. Cash and
+    Zelle preferred, card fee $1.
+  pricing_notes: >
+    $5-8 above the two nearest shops; the chain place in the mall is $22.
+  street: >
+    A strip with a chicken spot, a phone repair, a check-cashing place,
+    and two other barbershops within half a mile, both posting the same
+    before/after grids. High school two blocks away lets out at 3:10pm.

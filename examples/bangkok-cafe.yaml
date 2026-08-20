@@ -1,0 +1,42 @@
+# Example intake: an already-running Bangkok cafe (audit door, Thai report).
+# Everything here is fictional but shaped like real street data.
+
+name: "Baan Kafae"
+slug: "baan-kafae-ari"
+door: audit
+category: cafe
+city: "Ari, Bangkok"
+country: th
+language: th
+
+audience_hint: "everyone who likes coffee"
+owner_story: >
+  Pim quit an accounting job to open the cafe in her grandmother's old
+  shophouse. The khao soi on the lunch menu is her grandmother's recipe
+  from Lampang; she still makes the curry paste herself on Sundays.
+quirks: >
+  The shophouse's original 1970s terrazzo floor. A resident cat named
+  Mango who sits on the counter at 3pm sharp. Pim hand-writes the
+  weekend specials on a whiteboard in accountant-neat columns.
+
+public_data:
+  reviews: >
+    Google 4.3 (218 reviews). "Khao soi is the best in Ari, no contest"
+    (5*). "Good coffee but service slow at lunch, waited 25 minutes" (3*).
+    "Cute cat! Cute floor! Why is this place not famous" (5*). "Menu too
+    big, half the interesting things sold out" (3*). Last owner reply:
+    8 months ago.
+  socials: >
+    Instagram 1,200 followers, last post 6 weeks ago (a stock latte
+    photo). No Facebook page updates this year. No LINE Official Account.
+  menu: >
+    62 items. Espresso drinks 65-95 THB, Thai teas 55-75 THB, khao soi
+    119 THB, pastas 149-189 THB, all-day breakfast 159-229 THB.
+  pricing_notes: >
+    Coffee within 5 THB of the four nearest cafes. Khao soi 20 THB
+    cheaper than the famous khao soi shop two sois over.
+  street: >
+    Office towers within 400m; weekday lunch rush 11:30-13:00. Four other
+    pastel-minimal cafes within 200m, all posting latte art whenever they
+    remember. Street traffic is office workers on weekdays, families and
+    cafe-hoppers on weekends.
